@@ -1,0 +1,39 @@
+SoundCase — Professional Noise Evidence Logger
+
+Build a documented noise case for your landlord, HOA, or court.
+
+Dealing with noisy neighbors at 2am? Construction shaking your walls? A barking dog that won't stop? SoundCase helps you collect the evidence you need to take action.
+
+HOW IT WORKS
+
+1. Tap record when the noise starts
+2. SoundCase measures decibel levels in real time
+3. Add notes, tags, and photos after each event
+4. Build your case over days or weeks
+5. Generate a professional PDF evidence report
+6. Share with your landlord, HOA, city officials, or attorney
+
+WHAT YOU GET
+
+- Live dB meter with peak and average readings
+- Timestamped audio recordings
+- GPS location capture (optional)
+- Photo evidence attachment
+- Noise source tagging (neighbor, construction, dog, bar, other)
+- Timeline view showing patterns over time
+- Per-event dB charts
+- Professional PDF reports ready for legal use
+
+PRIVACY FIRST
+
+- No account required
+- No internet connection needed
+- No analytics or telemetry
+- All data stays on your device
+- Open source — audit the code yourself at github.com/soundcase
+
+ONE-TIME PURCHASE
+
+No subscriptions. No ads. No in-app purchases. Pay once, own it forever.
+
+Built for people who are tired of being told to "just talk to your neighbor."

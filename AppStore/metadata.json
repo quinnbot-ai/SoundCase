@@ -1,0 +1,18 @@
+{
+  "app_name": "SoundCase - Noise Evidence",
+  "subtitle": "Document noise. Build your case.",
+  "category": "Utilities",
+  "price_tier": 4,
+  "price_usd": 4.99,
+  "age_rating": "4+",
+  "copyright": "2026 SoundCase Contributors",
+  "support_url": "https://github.com/soundcase/soundcase/issues",
+  "privacy_url": "https://github.com/soundcase/soundcase/blob/main/PRIVACY.md",
+  "languages": ["en-US"],
+  "screenshots_needed": {
+    "iphone_6_7": "1290x2796 (iPhone 15 Pro Max / 16 Pro Max)",
+    "iphone_6_5": "1284x2778 (iPhone 14 Pro Max)",
+    "count": "3-10 per device size"
+  },
+  "review_notes": "This app records audio via the device microphone to measure decibel levels. It does not transmit any data over the network. Location access is optional and used only to tag noise events with GPS coordinates. The app is open source."
+}
