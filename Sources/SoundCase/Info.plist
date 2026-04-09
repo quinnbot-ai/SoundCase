@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>SoundCase records audio to document noise events as evidence.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>SoundCase logs your location to strengthen noise evidence with GPS coordinates. This is optional.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>SoundCase saves photos you attach to noise events.</string>
+</dict>
+</plist>
