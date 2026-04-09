@@ -1,0 +1,28 @@
+name: SoundCase
+options:
+  bundleIdPrefix: com.soundcase
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+settings:
+  SWIFT_VERSION: "6.0"
+  INFOPLIST_FILE: SoundCase/Info.plist
+targets:
+  SoundCase:
+    type: application
+    platform: iOS
+    sources:
+      - SoundCase
+    settings:
+      INFOPLIST_FILE: SoundCase/Info.plist
+      PRODUCT_BUNDLE_IDENTIFIER: com.soundcase.app
+      GENERATE_INFOPLIST_FILE: false
+  SoundCaseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - SoundCaseTests
+    dependencies:
+      - target: SoundCase
+    settings:
+      GENERATE_INFOPLIST_FILE: true

@@ -3,6 +3,7 @@
 /Packages
 xcuserdata/
 DerivedData/
+build/
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
 *.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/

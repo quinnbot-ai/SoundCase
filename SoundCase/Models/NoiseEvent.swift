@@ -2,27 +2,27 @@ import Foundation
 import SwiftData
 
 @Model
-public final class NoiseEvent {
-    public var id: UUID
-    public var createdAt: Date
-    public var startTime: Date
-    public var endTime: Date
-    public var peakDB: Double
-    public var averageDB: Double
-    public var dbSamples: [Double]
-    public var tag: String
-    public var notes: String
-    public var latitude: Double?
-    public var longitude: Double?
-    public var address: String?
-    public var audioFilename: String
-    public var photoFilename: String?
+final class NoiseEvent {
+    var id: UUID
+    var createdAt: Date
+    var startTime: Date
+    var endTime: Date
+    var peakDB: Double
+    var averageDB: Double
+    var dbSamples: [Double]
+    var tag: String
+    var notes: String
+    var latitude: Double?
+    var longitude: Double?
+    var address: String?
+    var audioFilename: String
+    var photoFilename: String?
 
-    public var duration: TimeInterval {
+    var duration: TimeInterval {
         endTime.timeIntervalSince(startTime)
     }
 
-    public init(
+    init(
         startTime: Date,
         endTime: Date,
         peakDB: Double,

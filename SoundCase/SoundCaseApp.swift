@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import SoundCase
 
 @main
 struct SoundCaseApp: App {
