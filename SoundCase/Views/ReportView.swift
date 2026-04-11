@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ReportView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \NoiseEvent.startTime, order: .reverse) private var allEvents: [NoiseEvent]
 
     @State private var selectedRange = DateRangeOption.last7Days
@@ -95,8 +96,36 @@ struct ReportView: View {
 
     private func generateAndShare() {
         let generator = PDFReportGenerator()
-        pdfData = generator.generateReport(events: filteredEvents, dateRange: selectedRange.rawValue)
+        let events = filteredEvents
+        let counts = auditCountsByEventId(for: events)
+        pdfData = generator.generateReport(
+            events: events,
+            dateRange: selectedRange.rawValue,
+            auditCountProvider: { counts[$0.id] ?? 0 }
+        )
         showShareSheet = true
+
+        // Record exportedPdf audit entry for each event
+        if let key = try? SigningKey.loadOrCreate() {
+            let name = IdentityStore().current()?.displayName ?? "Unknown"
+            let log = AuditLogService(
+                context: modelContext, signingKey: key,
+                actorName: name, actorDevice: UIDevice.current.model
+            )
+            for event in events {
+                try? log.record(eventId: event.id, action: .exportedPdf, details: nil)
+            }
+        }
+    }
+
+    private func auditCountsByEventId(for events: [NoiseEvent]) -> [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for event in events {
+            let id = event.id
+            let fetch = FetchDescriptor<AuditLogEntry>(predicate: #Predicate { $0.eventId == id })
+            counts[id] = (try? modelContext.fetchCount(fetch)) ?? 0
+        }
+        return counts
     }
 }
 

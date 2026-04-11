@@ -1,5 +1,7 @@
 import SwiftUI
+import SwiftData
 import AVFoundation
+import UIKit
 
 struct EventDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -12,6 +14,9 @@ struct EventDetailView: View {
     @State private var isEditing = false
     @State private var editedNotes = ""
     @State private var editedTag = ""
+    @State private var auditEntries: [AuditLogEntry] = []
+    @State private var chainVerified: Bool = false
+    @State private var viewLogged = false
 
     private let tags = ["neighbor", "construction", "dog", "bar", "other"]
 
@@ -22,6 +27,23 @@ struct EventDetailView: View {
                     StatBlock(label: "Peak", value: "\(Int(event.peakDB)) dB", color: event.peakDB >= 80 ? .red : .yellow)
                     StatBlock(label: "Average", value: "\(Int(event.averageDB)) dB", color: .gray)
                     StatBlock(label: "Duration", value: formatDuration(event.duration), color: .gray)
+                }
+
+                HStack {
+                    CalibrationBadge(state: calibrationStateAtCapture)
+                    if !auditEntries.isEmpty {
+                        IntegrityBadge(verified: chainVerified)
+                    }
+                }
+
+                if event.importedUnsigned {
+                    Text("Imported from pre-signing version")
+                        .font(.caption)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.orange.opacity(0.15))
+                        .foregroundStyle(.orange)
+                        .clipShape(Capsule())
                 }
 
                 if !event.dbSamples.isEmpty {
@@ -75,6 +97,31 @@ struct EventDetailView: View {
                             .foregroundStyle(.white)
                     }
                 }
+
+                if !auditEntries.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Audit Log")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.gray)
+                        ForEach(auditEntries, id: \.id) { entry in
+                            HStack(alignment: .top) {
+                                Text("#\(entry.sequence)")
+                                    .foregroundStyle(.gray)
+                                    .frame(width: 28, alignment: .leading)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(entry.action.rawValue) · \(entry.timestamp.formatted(date: .abbreviated, time: .shortened))")
+                                        .foregroundStyle(.white)
+                                    if let details = entry.details, !details.isEmpty {
+                                        Text(details)
+                                            .font(.caption)
+                                            .foregroundStyle(.gray)
+                                    }
+                                }
+                            }
+                            .font(.caption.monospaced())
+                        }
+                    }
+                }
             }
             .padding()
         }
@@ -98,7 +145,9 @@ struct EventDetailView: View {
             }
         }
         .confirmationDialog("Delete this event?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { deleteEvent() }
+            Button("Delete", role: .destructive) { softDeleteEvent() }
+        } message: {
+            Text("This event will be recoverable for 90 days, then permanently deleted.")
         }
         .sheet(isPresented: $isEditing) {
             NavigationStack {
@@ -119,15 +168,73 @@ struct EventDetailView: View {
                         Button("Cancel") { isEditing = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
-                            event.notes = editedNotes
-                            event.tag = editedTag
-                            isEditing = false
-                        }
+                        Button("Save") { commitEdits() }
                     }
                 }
             }
         }
+        .onAppear {
+            reloadAuditEntries()
+            logViewedOnce()
+        }
+    }
+
+    private var calibrationStateAtCapture: CalibrationState {
+        let status: CalibrationStatus = event.calibrationStatusAtCapture == "calibrated" ? .calibrated : .uncalibrated
+        return CalibrationState(
+            status: status,
+            offsetDb: event.calibrationOffsetAtCapture,
+            method: .manual,
+            calibratedAt: nil
+        )
+    }
+
+    private func auditLogService() -> AuditLogService? {
+        guard let key = try? SigningKey.loadOrCreate() else { return nil }
+        let name = IdentityStore().current()?.displayName ?? "Unknown"
+        return AuditLogService(
+            context: modelContext, signingKey: key,
+            actorName: name, actorDevice: UIDevice.current.model
+        )
+    }
+
+    private func reloadAuditEntries() {
+        guard let service = auditLogService() else { return }
+        let entries = (try? service.entries(forEventId: event.id)) ?? []
+        auditEntries = entries
+        if let key = try? SigningKey.loadOrCreate() {
+            chainVerified = (try? AuditChain.verify(entries: entries, signingKey: key)) ?? false
+        }
+    }
+
+    private func logViewedOnce() {
+        guard !viewLogged else { return }
+        viewLogged = true
+        try? auditLogService()?.record(eventId: event.id, action: .viewed, details: nil)
+        reloadAuditEntries()
+    }
+
+    private func commitEdits() {
+        let notesChanged = editedNotes != event.notes
+        let tagChanged = editedTag != event.tag
+        let oldNotes = event.notes
+        let oldTag = event.tag
+        event.notes = editedNotes
+        event.tag = editedTag
+        if notesChanged {
+            try? auditLogService()?.record(
+                eventId: event.id, action: .notesEdited,
+                details: "from \"\(oldNotes.prefix(40))\" to \"\(editedNotes.prefix(40))\""
+            )
+        }
+        if tagChanged {
+            try? auditLogService()?.record(
+                eventId: event.id, action: .titleEdited,
+                details: "tag: \(oldTag) → \(editedTag)"
+            )
+        }
+        reloadAuditEntries()
+        isEditing = false
     }
 
     private func togglePlayback() {
@@ -143,13 +250,19 @@ struct EventDetailView: View {
         isPlaying = true
     }
 
-    private func deleteEvent() {
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.removeItem(at: documentsPath.appendingPathComponent(event.audioFilename))
-        if let photoFilename = event.photoFilename {
-            try? FileManager.default.removeItem(at: documentsPath.appendingPathComponent(photoFilename))
+    private func softDeleteEvent() {
+        guard let service = auditLogService() else {
+            modelContext.delete(event)
+            dismiss()
+            return
         }
-        modelContext.delete(event)
+        let deletion = EventDeletionService(context: modelContext, auditLog: service)
+        do {
+            try deletion.softDelete(event: event)
+        } catch {
+            print("Soft delete failed: \(error)")
+            modelContext.delete(event)
+        }
         dismiss()
     }
 

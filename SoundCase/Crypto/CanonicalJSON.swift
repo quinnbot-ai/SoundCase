@@ -1,6 +1,6 @@
 import Foundation
 
-enum CanonicalJSONError: Error { case unsupportedValue(Any) }
+enum CanonicalJSONError: Error { case unsupportedValue(String) }
 
 enum CanonicalJSON {
     static func encode(_ value: [String: Any]) throws -> Data {
@@ -40,7 +40,7 @@ enum CanonicalJSON {
             return Data(String(d).utf8)
         }
         if let s = value as? String { return try encodeString(s) }
-        throw CanonicalJSONError.unsupportedValue(value)
+        throw CanonicalJSONError.unsupportedValue(String(describing: type(of: value)))
     }
 
     private static func encodeString(_ s: String) throws -> Data {

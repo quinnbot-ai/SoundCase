@@ -8,9 +8,12 @@ final class AudioRecorder {
     var currentDB: Double = 0.0
     var peakDB: Double = 0.0
     var averageDB: Double = 0.0
+    var rawPeakDB: Double = 0.0
+    var rawAverageDB: Double = 0.0
     var elapsedTime: TimeInterval = 0.0
     var dbSamples: [Double] = []
 
+    private let calibration: CalibrationStore
     private var audioRecorder: AVAudioRecorder?
     private var audioEngine: AVAudioEngine?
     private var timer: Timer?
@@ -19,6 +22,10 @@ final class AudioRecorder {
     private var runningTotal: Double = 0.0
     private var sampleCount: Int = 0
     private(set) var audioURL: URL?
+
+    init(calibration: CalibrationStore = CalibrationStore()) {
+        self.calibration = calibration
+    }
 
     func generateFilename() -> String {
         let formatter = DateFormatter()
@@ -52,7 +59,7 @@ final class AudioRecorder {
         let format = inputNode.outputFormat(forBus: 0)
 
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-            self?.processAudioBuffer(buffer) // nonisolated method, safe from audio thread
+            self?.processAudioBuffer(buffer)
         }
 
         try engine.start()
@@ -61,6 +68,8 @@ final class AudioRecorder {
         isRecording = true
         peakDB = 0.0
         averageDB = 0.0
+        rawPeakDB = 0.0
+        rawAverageDB = 0.0
         dbSamples = []
         runningTotal = 0.0
         sampleCount = 0
@@ -76,7 +85,17 @@ final class AudioRecorder {
         }
     }
 
-    func stopRecording() -> (url: URL, peakDB: Double, averageDB: Double, dbSamples: [Double], duration: TimeInterval)? {
+    struct StopResult {
+        let url: URL
+        let peakDB: Double
+        let averageDB: Double
+        let rawPeakDB: Double
+        let rawAverageDB: Double
+        let dbSamples: [Double]
+        let duration: TimeInterval
+    }
+
+    func stopRecording() -> StopResult? {
         audioRecorder?.stop()
         audioEngine?.inputNode.removeTap(onBus: 0)
         audioEngine?.stop()
@@ -86,11 +105,15 @@ final class AudioRecorder {
 
         guard let url = audioURL, let start = startTime else { return nil }
         let duration = Date().timeIntervalSince(start)
-        let result = (url: url, peakDB: peakDB, averageDB: averageDB, dbSamples: dbSamples, duration: duration)
+        let result = StopResult(
+            url: url,
+            peakDB: peakDB, averageDB: averageDB,
+            rawPeakDB: rawPeakDB, rawAverageDB: rawAverageDB,
+            dbSamples: dbSamples, duration: duration
+        )
 
         currentDB = 0.0
         elapsedTime = 0.0
-
         return result
     }
 
@@ -108,13 +131,24 @@ final class AudioRecorder {
 
         Task { @MainActor [weak self] in
             guard let self else { return }
-            self.currentDB = clampedDB
-            if clampedDB > self.peakDB {
-                self.peakDB = clampedDB
+            self.currentDB = self.calibration.apply(raw: clampedDB)
+            if clampedDB > self.rawPeakDB {
+                self.rawPeakDB = clampedDB
+                self.peakDB = self.calibration.apply(raw: clampedDB)
             }
             self.runningTotal += clampedDB
             self.sampleCount += 1
-            self.averageDB = self.runningTotal / Double(self.sampleCount)
+            self.rawAverageDB = self.runningTotal / Double(self.sampleCount)
+            self.averageDB = self.calibration.apply(raw: self.rawAverageDB)
         }
     }
+
+    #if DEBUG
+    func injectRaw(peakDb: Double, averageDb: Double) {
+        rawPeakDB = peakDb
+        rawAverageDB = averageDb
+        peakDB = calibration.apply(raw: peakDb)
+        averageDB = calibration.apply(raw: averageDb)
+    }
+    #endif
 }
