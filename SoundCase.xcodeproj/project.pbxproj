@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		01F010CD4FEC25B1A417BE67 /* PDFReportGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBDD3CE6DECBE8D3A7F03B08 /* PDFReportGenerator.swift */; };
+		30385FD5B4ED3953EB04428E /* Hasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65160AEC3095BEB915674F2 /* Hasher.swift */; };
 		3175C1D619B1C1AEB46BE366 /* SoundCaseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65A2746DD21E54CCF375DBD /* SoundCaseApp.swift */; };
 		506AA52CBE3DFED308BA8C58 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E4E6B9833A1250AD55BFA2 /* TimelineView.swift */; };
 		52765A7B0C96E42113355830 /* NoiseEventTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F6E885701BCCBD934FBE546 /* NoiseEventTests.swift */; };
+		5830B8944EA724D932909B78 /* HasherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AD6BD8B04C2057102E4044 /* HasherTests.swift */; };
 		5B4F3AD9C42638DDAED49D2B /* DBChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6D46DE52A93F939D6F23948 /* DBChartView.swift */; };
 		61B7721B0C8FAA944966022A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1ADDD26A6915FED4C416D8A /* Theme.swift */; };
 		6E31BB0D53D4695753E7D7F6 /* EventDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA5033914891E24ACCB0E68 /* EventDetailView.swift */; };
@@ -55,6 +57,8 @@
 		A6D46DE52A93F939D6F23948 /* DBChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBChartView.swift; sourceTree = "<group>"; };
 		AB9D2C5E755ADCD50FFFC579 /* LocationManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManagerTests.swift; sourceTree = "<group>"; };
 		B1ADDD26A6915FED4C416D8A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B65160AEC3095BEB915674F2 /* Hasher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hasher.swift; sourceTree = "<group>"; };
+		C6AD6BD8B04C2057102E4044 /* HasherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HasherTests.swift; sourceTree = "<group>"; };
 		D65A2746DD21E54CCF375DBD /* SoundCaseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundCaseApp.swift; sourceTree = "<group>"; };
 		D81756BD13B4243E4CD406C3 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
 		D8F45E38FCEB24C31FFC6660 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -85,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				D22AF22C1EED87FFDCED3A45 /* Audio */,
+				B85A247F240AC15726C690A9 /* Crypto */,
 				CECA6E03DE03D674DF7313F6 /* Location */,
 				BC76CF7AE85AE7A7BAF269EA /* Models */,
 				EE9B6EB2BDA0CD026A55D521 /* Report */,
@@ -131,6 +136,14 @@
 			path = Components;
 			sourceTree = "<group>";
 		};
+		5AE9880EAE5FA6C6DF4DF297 /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				B65160AEC3095BEB915674F2 /* Hasher.swift */,
+			);
+			path = Crypto;
+			sourceTree = "<group>";
+		};
 		5E2313FF6283DF7A9C76628A /* Audio */ = {
 			isa = PBXGroup;
 			children = (
@@ -154,6 +167,7 @@
 				8D9B43364A8C2B901A10CF3D /* Info.plist */,
 				D65A2746DD21E54CCF375DBD /* SoundCaseApp.swift */,
 				5E2313FF6283DF7A9C76628A /* Audio */,
+				5AE9880EAE5FA6C6DF4DF297 /* Crypto */,
 				007B61E6B8186D4E1EDC747E /* Location */,
 				3B96B992A0BCD3CD098DAB9A /* Models */,
 				1487FB7CA8131710018825B4 /* Report */,
@@ -161,6 +175,14 @@
 				2A0DEFD91F171A6290C5D5FA /* Views */,
 			);
 			path = SoundCase;
+			sourceTree = "<group>";
+		};
+		B85A247F240AC15726C690A9 /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				C6AD6BD8B04C2057102E4044 /* HasherTests.swift */,
+			);
+			path = Crypto;
 			sourceTree = "<group>";
 		};
 		BAF21597B606202978DA3968 = {
@@ -289,6 +311,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9E39581584D7042ECC3A5348 /* AudioRecorderTests.swift in Sources */,
+				5830B8944EA724D932909B78 /* HasherTests.swift in Sources */,
 				CD564E88973F7EA674D6899B /* LocationManagerTests.swift in Sources */,
 				52765A7B0C96E42113355830 /* NoiseEventTests.swift in Sources */,
 				C1315500FE4E3143CEED2497 /* PDFReportGeneratorTests.swift in Sources */,
@@ -305,6 +328,7 @@
 				864750B215A58506D10B4A8B /* DBMeterView.swift in Sources */,
 				B492F9797370A21051260B35 /* EventCard.swift in Sources */,
 				6E31BB0D53D4695753E7D7F6 /* EventDetailView.swift in Sources */,
+				30385FD5B4ED3953EB04428E /* Hasher.swift in Sources */,
 				A6706F92FABDFEFD4F27E66C /* LocationManager.swift in Sources */,
 				980B8F3827BE87399386387B /* NoiseEvent.swift in Sources */,
 				01F010CD4FEC25B1A417BE67 /* PDFReportGenerator.swift in Sources */,
