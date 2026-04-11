@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0153D080E4C76035E6CAE395 /* NoiseEventIntegrityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04DF1D7242860AAD4026B3CE /* NoiseEventIntegrityTests.swift */; };
 		01F010CD4FEC25B1A417BE67 /* PDFReportGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBDD3CE6DECBE8D3A7F03B08 /* PDFReportGenerator.swift */; };
 		251045ED408DE2BC674C2947 /* CalibrationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B28283EB53512E89F7F7C8A /* CalibrationStore.swift */; };
 		30385FD5B4ED3953EB04428E /* Hasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65160AEC3095BEB915674F2 /* Hasher.swift */; };
@@ -49,6 +50,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		04DF1D7242860AAD4026B3CE /* NoiseEventIntegrityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseEventIntegrityTests.swift; sourceTree = "<group>"; };
 		051AB119FDEAEDA468F7DB3A /* ReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
 		0CC297CD508C0BBF3EA86BCF /* AudioRecorderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorderTests.swift; sourceTree = "<group>"; };
 		0F6E885701BCCBD934FBE546 /* NoiseEventTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseEventTests.swift; sourceTree = "<group>"; };
@@ -245,6 +247,7 @@
 		BC76CF7AE85AE7A7BAF269EA /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				04DF1D7242860AAD4026B3CE /* NoiseEventIntegrityTests.swift */,
 				0F6E885701BCCBD934FBE546 /* NoiseEventTests.swift */,
 			);
 			path = Models;
@@ -372,6 +375,7 @@
 				5830B8944EA724D932909B78 /* HasherTests.swift in Sources */,
 				8B5D905E77A71F82BE5EE364 /* IdentityStoreTests.swift in Sources */,
 				CD564E88973F7EA674D6899B /* LocationManagerTests.swift in Sources */,
+				0153D080E4C76035E6CAE395 /* NoiseEventIntegrityTests.swift in Sources */,
 				52765A7B0C96E42113355830 /* NoiseEventTests.swift in Sources */,
 				C1315500FE4E3143CEED2497 /* PDFReportGeneratorTests.swift in Sources */,
 				A3F7ADAF982AB5473C58F3B9 /* SigningKeyTests.swift in Sources */,
