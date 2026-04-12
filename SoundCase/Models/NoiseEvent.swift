@@ -29,6 +29,7 @@ final class NoiseEvent {
     var calibrationOffsetAtCapture: Double?
     var calibrationStatusAtCapture: String
     var importedUnsigned: Bool
+    var monitorTriggerJSON: String?
 
     var duration: TimeInterval { endTime.timeIntervalSince(startTime) }
 
@@ -66,6 +67,7 @@ final class NoiseEvent {
         self.calibrationOffsetAtCapture = calibrationOffsetAtCapture
         self.calibrationStatusAtCapture = calibrationStatusAtCapture
         self.importedUnsigned = false
+        self.monitorTriggerJSON = nil
     }
 
     /// Convenience init for callers that don't yet thread calibration through.
