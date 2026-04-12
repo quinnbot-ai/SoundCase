@@ -6,7 +6,16 @@ final class PDFReportGenerator {
     private let margin: CGFloat = 50
 
     func generateReport(events: [NoiseEvent], dateRange: String) -> Data {
+        generateReport(events: events, dateRange: dateRange, auditCountProvider: { _ in 0 })
+    }
+
+    func generateReport(
+        events: [NoiseEvent],
+        dateRange: String,
+        auditCountProvider: (NoiseEvent) -> Int
+    ) -> Data {
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight))
+        let identity = IdentityStore().current()
 
         return renderer.pdfData { context in
             context.beginPage()
@@ -14,6 +23,7 @@ final class PDFReportGenerator {
             var pageNum = 1
 
             y = drawHeader(y: y, dateRange: dateRange, events: events)
+            y = drawIdentitySummary(y: y, identity: identity)
             y = drawSummary(y: y, events: events)
             y = drawEventTable(y: y, events: events, context: context, pageNum: &pageNum)
             drawFooter(page: pageNum)
@@ -21,11 +31,44 @@ final class PDFReportGenerator {
             pageNum += 1
             for event in events.sorted(by: { $0.startTime < $1.startTime }) {
                 context.beginPage()
-                drawEventDetail(event: event)
+                drawEventDetail(event: event, auditCount: auditCountProvider(event))
                 drawFooter(page: pageNum)
                 pageNum += 1
             }
+
+            // Verification appendix
+            context.beginPage()
+            drawVerificationAppendix(
+                publicKeyPEM: identity?.publicKeyPEM ?? "(no key — identity not set)",
+                displayName: identity?.displayName ?? "Unknown"
+            )
+            drawFooter(page: pageNum)
         }
+    }
+
+    private func drawIdentitySummary(y: CGFloat, identity: Identity?) -> CGFloat {
+        var currentY = y
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 9),
+            .foregroundColor: UIColor.darkGray
+        ]
+        let name = identity?.displayName ?? "Unknown (identity not set)"
+        let fp = identity?.publicKeyFingerprintHex.prefix(16).description ?? "—"
+        "Signed by: \(name)    Key fingerprint: \(fp)…".draw(
+            at: CGPoint(x: margin, y: currentY), withAttributes: attrs
+        )
+        currentY += 14
+        return currentY
+    }
+
+    private func drawVerificationAppendix(publicKeyPEM: String, displayName: String) {
+        let text = PDFVerificationAppendix.text(publicKeyPEM: publicKeyPEM, displayName: displayName)
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.monospacedSystemFont(ofSize: 8, weight: .regular),
+            .foregroundColor: UIColor.black
+        ]
+        let rect = CGRect(x: margin, y: margin, width: pageWidth - margin * 2, height: pageHeight - margin * 2 - 40)
+        text.draw(in: rect, withAttributes: attrs)
     }
 
     private func drawHeader(y: CGFloat, dateRange: String, events: [NoiseEvent]) -> CGFloat {
@@ -166,7 +209,7 @@ final class PDFReportGenerator {
         return currentY
     }
 
-    private func drawEventDetail(event: NoiseEvent) {
+    private func drawEventDetail(event: NoiseEvent, auditCount: Int) {
         var currentY = margin
 
         let titleAttrs: [NSAttributedString.Key: Any] = [
@@ -206,8 +249,23 @@ final class PDFReportGenerator {
             currentY += 8
             "Notes:".draw(at: CGPoint(x: margin + 10, y: currentY), withAttributes: titleAttrs)
             currentY += 18
-            let rect = CGRect(x: margin + 10, y: currentY, width: pageWidth - (margin * 2) - 10, height: 200)
+            let rect = CGRect(x: margin + 10, y: currentY, width: pageWidth - (margin * 2) - 10, height: 120)
             event.notes.draw(in: rect, withAttributes: bodyAttrs)
+            currentY += 130
+        }
+
+        // Integrity block
+        currentY += 8
+        "Integrity".draw(at: CGPoint(x: margin + 10, y: currentY), withAttributes: titleAttrs)
+        currentY += 16
+        let integrityAttrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.monospacedSystemFont(ofSize: 8, weight: .regular),
+            .foregroundColor: UIColor.darkGray
+        ]
+        for line in PDFIntegritySection.textLines(for: event, auditEntryCount: auditCount) {
+            let rect = CGRect(x: margin + 10, y: currentY, width: pageWidth - margin * 2 - 10, height: 22)
+            line.draw(in: rect, withAttributes: integrityAttrs)
+            currentY += 11
         }
     }
 

@@ -61,6 +61,8 @@ struct RecordView: View {
                 .font(.subheadline)
                 .foregroundStyle(.gray)
 
+            CalibrationBadge(state: CalibrationStore().current())
+
             Spacer()
 
             Button {
@@ -169,22 +171,39 @@ struct RecordView: View {
             photoFilename = photoName
         }
 
-        let event = NoiseEvent(
+        let calibration = CalibrationStore().current()
+        let input = EventCaptureService.CaptureInput(
+            audioURL: url,
             startTime: Date().addingTimeInterval(-recorder.elapsedTime),
             endTime: Date(),
             peakDB: recorder.peakDB,
             averageDB: recorder.averageDB,
+            rawPeakDB: recorder.rawPeakDB == 0 ? recorder.peakDB : recorder.rawPeakDB,
+            rawAverageDB: recorder.rawAverageDB == 0 ? recorder.averageDB : recorder.rawAverageDB,
             dbSamples: recorder.dbSamples,
             tag: selectedTag,
             notes: notes,
-            audioFilename: filename
+            calibrationOffsetAtCapture: calibration.offsetDb,
+            calibrationStatusAtCapture: calibration.status.rawValue,
+            latitude: locationManager.latitude,
+            longitude: locationManager.longitude,
+            address: locationManager.address
         )
-        event.latitude = locationManager.latitude
-        event.longitude = locationManager.longitude
-        event.address = locationManager.address
-        event.photoFilename = photoFilename
 
-        modelContext.insert(event)
+        do {
+            let key = try SigningKey.loadOrCreate()
+            let service = EventCaptureService(
+                context: modelContext, signingKey: key,
+                identityStore: IdentityStore(),
+                appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
+            )
+            let event = try service.finalize(input)
+            event.photoFilename = photoFilename
+            try modelContext.save()
+        } catch {
+            print("Capture failed: \(error)")
+        }
+
         dismiss()
     }
 
