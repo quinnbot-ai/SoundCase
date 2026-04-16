@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import AVFoundation
 
 struct RecordView: View {
     @Environment(\.modelContext) private var modelContext
@@ -13,6 +14,11 @@ struct RecordView: View {
     @State private var notes = ""
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var photoData: Data?
+    @State private var showMicDeniedAlert = false
+    @State private var showRecordingErrorAlert = false
+    @State private var recordingErrorMessage = ""
+    @State private var showSaveErrorAlert = false
+    @State private var saveErrorMessage = ""
 
     private let tags = ["neighbor", "construction", "dog", "bar", "other"]
 
@@ -44,6 +50,27 @@ struct RecordView: View {
                     .foregroundStyle(.gray)
                 }
             }
+        }
+        .interactiveDismissDisabled(recorder.isRecording)
+        .alert("Microphone Access Required", isPresented: $showMicDeniedAlert) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("SoundCase needs microphone access to record noise events. Please enable it in Settings > Privacy > Microphone.")
+        }
+        .alert("Recording Error", isPresented: $showRecordingErrorAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(recordingErrorMessage)
+        }
+        .alert("Failed to Save Event", isPresented: $showSaveErrorAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveErrorMessage)
         }
     }
 
@@ -149,8 +176,37 @@ struct RecordView: View {
     }
 
     private func handleStartRecording() {
+        let permission = AVAudioSession.sharedInstance().recordPermission
+        switch permission {
+        case .denied:
+            showMicDeniedAlert = true
+            return
+        case .undetermined:
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        self.startRecordingWithErrorHandling()
+                    } else {
+                        self.showMicDeniedAlert = true
+                    }
+                }
+            }
+            return
+        case .granted:
+            startRecordingWithErrorHandling()
+        @unknown default:
+            startRecordingWithErrorHandling()
+        }
+    }
+
+    private func startRecordingWithErrorHandling() {
         locationManager.requestLocation()
-        try? recorder.startRecording()
+        do {
+            try recorder.startRecording()
+        } catch {
+            recordingErrorMessage = error.localizedDescription
+            showRecordingErrorAlert = true
+        }
     }
 
     private func handleStopRecording() {
@@ -200,11 +256,11 @@ struct RecordView: View {
             let event = try service.finalize(input)
             event.photoFilename = photoFilename
             try modelContext.save()
+            dismiss()
         } catch {
-            print("Capture failed: \(error)")
+            saveErrorMessage = "Could not save evidence: \(error.localizedDescription)"
+            showSaveErrorAlert = true
         }
-
-        dismiss()
     }
 
     private func formatTime(_ interval: TimeInterval) -> String {

@@ -114,6 +114,9 @@ final class AudioRecorder {
 
         currentDB = 0.0
         elapsedTime = 0.0
+
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+
         return result
     }
 

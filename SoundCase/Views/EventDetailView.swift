@@ -10,6 +10,7 @@ struct EventDetailView: View {
 
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isPlaying = false
+    @State private var playerDelegate = AudioPlayerDelegate()
     @State private var showDeleteConfirmation = false
     @State private var isEditing = false
     @State private var editedNotes = ""
@@ -147,7 +148,7 @@ struct EventDetailView: View {
         .confirmationDialog("Delete this event?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { softDeleteEvent() }
         } message: {
-            Text("This event will be recoverable for 90 days, then permanently deleted.")
+            Text("This will permanently delete this event.")
         }
         .sheet(isPresented: $isEditing) {
             NavigationStack {
@@ -246,6 +247,8 @@ struct EventDetailView: View {
         let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let url = documentsPath.appendingPathComponent(event.audioFilename)
         audioPlayer = try? AVAudioPlayer(contentsOf: url)
+        playerDelegate.onFinish = { isPlaying = false }
+        audioPlayer?.delegate = playerDelegate
         audioPlayer?.play()
         isPlaying = true
     }
@@ -291,6 +294,14 @@ struct StatBlock: View {
         .padding()
         .background(Color.gray.opacity(0.15))
         .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+class AudioPlayerDelegate: NSObject, AVAudioPlayerDelegate {
+    var onFinish: (() -> Void)?
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        onFinish?()
     }
 }
 

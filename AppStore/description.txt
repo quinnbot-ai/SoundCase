@@ -30,7 +30,7 @@ PRIVACY FIRST
 - No internet connection needed
 - No analytics or telemetry
 - All data stays on your device
-- Open source — audit the code yourself at github.com/soundcase
+- Open source — audit the code yourself at github.com/quinnbot-ai/SoundCase
 
 ONE-TIME PURCHASE
 
