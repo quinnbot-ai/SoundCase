@@ -80,7 +80,7 @@ enum EventSigner {
             "appVersion": appVersion,
             "publicKeyFingerprintSha256": fingerprint.hexString
         ]
-        return [
+        var dict: [String: Any] = [
             "schemaVersion": 1,
             "eventId": event.id.uuidString,
             "capturedAt": iso.string(from: event.startTime),
@@ -88,7 +88,14 @@ enum EventSigner {
             "db": db,
             "location": location,
             "device": device,
-            "identity": ["displayName": displayName] as [String: Any]
+            "identity": ["displayName": displayName] as [String: Any],
+            "monitorTrigger": NSNull()
         ]
+        if let json = event.monitorTriggerJSON,
+           let data = json.data(using: .utf8),
+           let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            dict["monitorTrigger"] = parsed
+        }
+        return dict
     }
 }

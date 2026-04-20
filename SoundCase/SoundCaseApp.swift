@@ -7,6 +7,6 @@ struct SoundCaseApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [NoiseEvent.self, EventAttachment.self, AuditLogEntry.self, DeletedEventRecord.self])
+        .modelContainer(for: [NoiseEvent.self, EventAttachment.self, AuditLogEntry.self, DeletedEventRecord.self, MonitorSession.self])
     }
 }
